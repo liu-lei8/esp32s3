@@ -1,4 +1,4 @@
-#include "bsp/atk_dnesp32s3m.h"
+#include "bsp/i2c.h"
 #include "esp_log.h"
 #include "esp_check.h"
 

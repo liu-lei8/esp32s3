@@ -20,3 +20,6 @@ dependencies:
   espressif/human_face_recognition: ^0.3.3
   espressif/quirc: ^1.2.0~1
   espressif/color_detect: ^0.1.1
+  espressif/esp_lcd_touch_cst816s: ^1.1.2
+  lvgl/lvgl: ^9.5.0
+  espressif/esp_lvgl_port: ^2.9.0

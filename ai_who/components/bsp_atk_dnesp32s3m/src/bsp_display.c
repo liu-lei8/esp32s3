@@ -1,5 +1,5 @@
-#include "bsp/atk_dnesp32s3m.h"
 #include "bsp/display.h"
+#include "bsp/xl9555.h"
 #include "esp_log.h"
 #include "esp_check.h"
 #include "driver/spi_master.h"
@@ -95,15 +95,19 @@ esp_err_t bsp_display_new_with_handles(const bsp_display_config_t *config, bsp_l
     esp_lcd_panel_reset(ret_handles->panel);
     esp_lcd_panel_init(ret_handles->panel);
     esp_lcd_panel_invert_color(ret_handles->panel, true);
-    esp_lcd_panel_swap_xy(ret_handles->panel, false);
-    esp_lcd_panel_mirror(ret_handles->panel, false, false);
-    // 240x280 面板，可见区域 240x240，y 偏移 20 居中
-    esp_lcd_panel_set_gap(ret_handles->panel, 0, 20);
+    esp_lcd_panel_swap_xy(ret_handles->panel, true);
+    esp_lcd_panel_mirror(ret_handles->panel, true, false);
+    esp_lcd_panel_set_gap(ret_handles->panel, 20, 0);
     esp_lcd_panel_disp_on_off(ret_handles->panel, true);
 
     s_disp = *ret_handles;
-    ESP_LOGI(TAG, "LCD initialized 240x240");
+    ESP_LOGI(TAG, "LCD initialized 240x280");
     return ESP_OK;
+}
+
+bsp_lcd_handles_t bsp_display_get_handle(void)
+{
+    return s_disp;
 }
 
 void bsp_display_delete(void)
@@ -122,6 +126,18 @@ bool bsp_display_lock(uint32_t timeout_ms)
 void bsp_display_unlock(void)
 {
     // 无 LVGL 时，什么都不做
+}
+
+void bsp_display_clean(void)
+{
+    uint16_t* clean_buf = (uint16_t*)heap_caps_malloc(240 * 280 * 2, MALLOC_CAP_DMA);
+    if (!clean_buf)
+    {
+        ESP_LOGE(TAG, "Failed to allocate memory for clean_buf");
+    }
+    esp_lcd_panel_draw_bitmap(s_disp.panel, 0, 0, BSP_LCD_H_RES, BSP_LCD_V_RES, clean_buf);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    heap_caps_free(clean_buf);
 }
 
 void bsp_display_show_char(uint16_t x, uint16_t y, uint8_t chr, uint16_t fc, uint16_t bc, uint8_t sizey, uint8_t mode)

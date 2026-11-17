@@ -2,9 +2,9 @@ idf_component_register(
     SRCS
         "src/bsp_i2c.c"
         "src/bsp_display.c"
-        "src/bsp_camera.c"
         "src/xl9555.c"
         "src/camera.c"
+        "src/bsp_touch.c"
     INCLUDE_DIRS
         "include"
     PRIV_INCLUDE_DIRS
@@ -18,5 +18,6 @@ idf_component_register(
         esp_lcd
         esp_psram
         esp32-camera
+        espressif__esp_lcd_touch_cst816s
     PRIV_REQUIRES
 )

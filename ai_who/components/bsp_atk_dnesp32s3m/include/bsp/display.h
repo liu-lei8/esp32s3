@@ -1,5 +1,6 @@
 #pragma once
 #include "esp_lcd_types.h"
+#include "esp_err.h"
 
 /*常用颜色值*/
 #define WHITE               0xFFFF/*白色*/
@@ -22,6 +23,17 @@
 #define LGRAYBLUE           0XA651/*浅灰蓝色(中间层颜色) */
 #define LBBLUE              0X2B12/*浅棕蓝色(选择条目的反色) */
 
+/* ========== LCD (ST7789V, SPI) ========== */
+#define BSP_LCD_SPI_NUM            (SPI2_HOST)
+#define BSP_LCD_PIXEL_CLOCK_HZ     (40 * 1000 * 1000)
+#define BSP_LCD_MOSI               (GPIO_NUM_11)
+#define BSP_LCD_CLK                (GPIO_NUM_12)
+#define BSP_LCD_DC                 (GPIO_NUM_40)   // 对应你代码里的 LCD_NUM_WR
+#define BSP_LCD_CS                 (GPIO_NUM_21)
+// RST 和背光通过 XL9555 控制，不是 GPIO
+#define BSP_LCD_RST                (GPIO_NUM_NC)
+#define BSP_LCD_BACKLIGHT          (GPIO_NUM_NC)
+
 #define ESP_LCD_COLOR_FORMAT_RGB565    (1)
 #define ESP_LCD_COLOR_FORMAT_RGB888    (2)
 
@@ -29,7 +41,7 @@
 #define BSP_LCD_BIGENDIAN           (1)
 #define BSP_LCD_BITS_PER_PIXEL      (16)
 #define BSP_LCD_COLOR_SPACE         (LCD_RGB_ELEMENT_ORDER_RGB)
-#define BSP_LCD_H_RES              (240)
+#define BSP_LCD_H_RES              (280)
 #define BSP_LCD_V_RES              (240)
 
 #ifdef __cplusplus
@@ -49,6 +61,7 @@ typedef struct {
 esp_err_t bsp_display_new(const bsp_display_config_t *config, esp_lcd_panel_handle_t *ret_panel,
                           esp_lcd_panel_io_handle_t *ret_io);
 esp_err_t bsp_display_new_with_handles(const bsp_display_config_t *config, bsp_lcd_handles_t *ret_handles);
+bsp_lcd_handles_t bsp_display_get_handle(void);
 void bsp_display_delete(void);
 esp_err_t bsp_display_brightness_init(void);
 esp_err_t bsp_display_brightness_deinit(void);
@@ -60,6 +73,7 @@ esp_err_t bsp_display_backlight_off(void);
 bool bsp_display_lock(uint32_t timeout_ms);
 void bsp_display_unlock(void);
 
+void bsp_display_clean(void);
 void bsp_display_show_char(uint16_t x, uint16_t y, uint8_t chr, uint16_t fc, uint16_t bc, uint8_t sizey, uint8_t mode);
 void bsp_display_show_string(uint16_t x, uint16_t y, const char* string, uint16_t fc, uint16_t bc, uint8_t sizey, uint8_t mode);
 /**

@@ -1,4 +1,4 @@
-#pragma once
+#pragma once    /* xl9555.h */
 
 #include "esp_err.h"
 #include "driver/gpio.h"
@@ -14,6 +14,10 @@
 // LCD 控制引脚
 #define ATK_SLCD_RST_IO      0x0400  /* P12 */
 #define ATK_SLCD_PWR_IO      0x0800  /* P13 */
+// LCD Touch 控制引脚
+#define ATK_TOUCH_INT_IO     0x0100  /* P10 */
+#define ATK_TOUCH_RST_IO     0x0200  /* P11 */
+
 
 esp_err_t xl9555_init_bsp(void);
 esp_err_t xl9555_pin_write_bsp(uint16_t pin, bool level);

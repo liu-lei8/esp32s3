@@ -1,5 +1,5 @@
 #include "bsp/xl9555.h"
-#include "bsp/atk_dnesp32s3m.h"
+#include "bsp/i2c.h"
 #include "esp_log.h"
 #include "esp_check.h"
 
@@ -36,7 +36,7 @@ esp_err_t xl9555_init_bsp(void)
     i2c_device_config_t dev_cfg = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = XL9555_ADDR,
-        .scl_speed_hz = 400000,
+        .scl_speed_hz = 100000,
     };
     ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(bus, &dev_cfg, &s_xl_dev), TAG, "add dev failed");
 
