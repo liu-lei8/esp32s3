@@ -5,10 +5,12 @@
 #include "driver/i2c_master.h"
 
 
-/* ========== I2C（XL9555 使用） ========== */
+/* ========== I2C（XL9555和es8311 使用） ========== */
 #define BSP_I2C_NUM     I2C_NUM_0
 #define BSP_I2C_SCL     (GPIO_NUM_9)
 #define BSP_I2C_SDA     (GPIO_NUM_8)
+
+#define I2C0_FREQ       50000
 
 
 /* ========== C++ 兼容包裹 ========== */

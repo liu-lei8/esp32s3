@@ -36,16 +36,16 @@ esp_err_t xl9555_init_bsp(void)
     i2c_device_config_t dev_cfg = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
         .device_address = XL9555_ADDR,
-        .scl_speed_hz = 100000,
+        .scl_speed_hz = I2C0_FREQ,
     };
     ESP_RETURN_ON_ERROR(i2c_master_bus_add_device(bus, &dev_cfg, &s_xl_dev), TAG, "add dev failed");
 
-    // 配置方向：P04(PWDN), P05(RST), P12(LCD_RST), P13(LCD_PWR) 为输出
-    uint16_t ioconfig = 0xF3CF;
+    // 配置方向：P00和P01两个中断引脚、P14-P17四个按键引脚配置为输入，其他为输出
+    uint16_t ioconfig = 0xF003;
     uint8_t cfg[2] = { (uint8_t)(ioconfig & 0xFF), (uint8_t)((ioconfig >> 8) & 0xFF) };
     ESP_RETURN_ON_ERROR(xl_write_reg(XL9555_CONFIG_PORT0_REG, cfg, 2), TAG, "config failed");
 
-    s_out_cache = 0xF7EF;
+    s_out_cache = 0xFFFF;
     uint8_t init[2] = { (uint8_t)(s_out_cache & 0xFF), (uint8_t)((s_out_cache >> 8) & 0xFF) };
     ESP_RETURN_ON_ERROR(xl_write_reg(XL9555_OUTPUT_PORT0_REG, init, 2), TAG, "init output failed");
 

@@ -62,7 +62,7 @@ esp_err_t bsp_display_new_with_handles(const bsp_display_config_t *config, bsp_l
     const spi_bus_config_t buscfg = {
         .sclk_io_num = BSP_LCD_CLK,
         .mosi_io_num = BSP_LCD_MOSI,
-        .miso_io_num = GPIO_NUM_NC,
+        .miso_io_num = BSP_LCD_MISO,        /* 这里为了SD的初始化加上的 */
         .quadwp_io_num = GPIO_NUM_NC,
         .quadhd_io_num = GPIO_NUM_NC,
         .max_transfer_sz = config->max_transfer_sz,

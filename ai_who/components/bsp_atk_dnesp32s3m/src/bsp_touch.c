@@ -27,7 +27,7 @@ esp_err_t bsp_touch_init(void)
     // 2. 在现有的 I2C 总线上，为 CST816T 创建 IO 设备
     esp_lcd_panel_io_handle_t tp_io_handle = NULL;
     esp_lcd_panel_io_i2c_config_t tp_io_config = ESP_LCD_TOUCH_IO_I2C_CST816S_CONFIG();
-    tp_io_config.scl_speed_hz = 100000; // 100K 速率
+    tp_io_config.scl_speed_hz = I2C0_FREQ;
 
     ESP_RETURN_ON_ERROR(
         esp_lcd_new_panel_io_i2c(bus_handle, &tp_io_config, &tp_io_handle),

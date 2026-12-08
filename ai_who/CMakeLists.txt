@@ -4,13 +4,14 @@
 # CMakeLists in this exact order for cmake to work correctly
 cmake_minimum_required(VERSION 3.16)
 
-# 全局定义：禁用 LVGL 图形库，所有组件都走无图形分支
-add_compile_definitions(BSP_CONFIG_NO_GRAPHIC_LIB=1)
-
 set(EXTRA_COMPONENT_DIRS
     ${CMAKE_CURRENT_LIST_DIR}/components/BSP
-    ${CMAKE_CURRENT_LIST_DIR}/components
+    # 直接指定到具体的组件文件夹，而不是它的父文件夹
+    ${CMAKE_CURRENT_LIST_DIR}/components/Middlewares/AUDIO
+    ${CMAKE_CURRENT_LIST_DIR}/components/Middlewares/MYFATFS 
+    # 如果你还有其他在 Middlewares 里的组件，也这样加进来
 )
+
 add_compile_options(-fdiagnostics-color=always)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)

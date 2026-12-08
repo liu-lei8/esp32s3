@@ -8,7 +8,6 @@ idf_component_register(
     INCLUDE_DIRS
         "include"
     PRIV_INCLUDE_DIRS
-        "priv_include"
     REQUIRES
         BSP
         esp_driver_gpio

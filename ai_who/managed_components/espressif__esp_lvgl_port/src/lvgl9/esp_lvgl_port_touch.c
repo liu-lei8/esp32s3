@@ -14,6 +14,11 @@
 
 static const char *TAG = "LVGL";
 
+// 引入外部全局变量
+extern volatile uint16_t touch_x;
+extern volatile uint16_t touch_y;
+extern volatile bool touch_pressed;
+
 /*******************************************************************************
 * Types definitions
 *******************************************************************************/
@@ -112,50 +117,16 @@ esp_err_t lvgl_port_remove_touch(lv_indev_t *touch)
 /*******************************************************************************
 * Private functions
 *******************************************************************************/
-
+// 该函数被完全修改掉了
 static void lvgl_port_touchpad_read(lv_indev_t *indev_drv, lv_indev_data_t *data)
 {
     assert(indev_drv);
     lvgl_port_touch_ctx_t *touch_ctx = (lvgl_port_touch_ctx_t *)lv_indev_get_driver_data(indev_drv);
-    assert(touch_ctx);
-    assert(touch_ctx->handle);
 
-    uint8_t touch_cnt = 0;
-    esp_lcd_touch_point_data_t touch_data[CONFIG_ESP_LCD_TOUCH_MAX_POINTS] = {0};
-
-    /* Read data from touch controller into memory */
-    ESP_ERROR_CHECK(esp_lcd_touch_read_data(touch_ctx->handle));
-
-    /* Read data from touch controller */
-    ESP_ERROR_CHECK(esp_lcd_touch_get_data(touch_ctx->handle, touch_data, &touch_cnt, CONFIG_ESP_LCD_TOUCH_MAX_POINTS));
-
-#if (CONFIG_ESP_LCD_TOUCH_MAX_POINTS > 1 && CONFIG_LV_USE_GESTURE_RECOGNITION)
-    // Number of touch points which need to be constantly updated inside gesture recognizers
-#define GESTURE_TOUCH_POINTS 2
-#if GESTURE_TOUCH_POINTS > CONFIG_ESP_LCD_TOUCH_MAX_POINTS
-#error "Number of touch point for gesture exceeds maximum number of aquired touch points"
-#endif
-
-    /* Initialize LVGL touch data for each activated touch point */
-    lv_indev_touch_data_t touches[GESTURE_TOUCH_POINTS] = {0};
-
-    for (int i = 0; i < touch_cnt && i < GESTURE_TOUCH_POINTS; i++) {
-        touches[i].state = LV_INDEV_STATE_PRESSED;
-        touches[i].point.x = touch_ctx->scale.x * touch_data[i].x;
-        touches[i].point.y = touch_ctx->scale.y * touch_data[i].y;
-        touches[i].id = touch_data[i].track_id;
-        touches[i].timestamp = esp_timer_get_time() / 1000;
-    }
-
-    /* Pass touch data to LVGL gesture recognizers */
-    lv_indev_gesture_recognizers_update(indev_drv, touches, GESTURE_TOUCH_POINTS);
-    lv_indev_gesture_recognizers_set_data(indev_drv, data);
-
-#endif
-
-    if (touch_cnt > 0) {
-        data->point.x = touch_ctx->scale.x * touch_data[0].x;
-        data->point.y = touch_ctx->scale.y * touch_data[0].y;
+    // 纯内存操作，完全不碰 I2C，LVGL 再也不会被卡死！
+    if (touch_pressed) {
+        data->point.x = touch_ctx->scale.x * touch_x;
+        data->point.y = touch_ctx->scale.y * touch_y;
         data->state = LV_INDEV_STATE_PRESSED;
     } else {
         data->state = LV_INDEV_STATE_RELEASED;

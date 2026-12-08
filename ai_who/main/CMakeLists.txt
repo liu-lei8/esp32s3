@@ -1,7 +1,7 @@
 idf_component_register( SRC_DIRS "."
                                  "APP/LVGL_APP"
                         INCLUDE_DIRS "."
-                                     "APP/LVGL_APP"
+                                 "APP/LVGL_APP"
                         REQUIRES
                             BSP
                             fatfs
@@ -9,4 +9,6 @@ idf_component_register( SRC_DIRS "."
                             espressif__esp_lcd_touch
                             espressif__esp_lcd_touch_cst816s
                             espressif__esp_lvgl_port
-                            lvgl__lvgl)
+                            lvgl__lvgl
+                            gui_output
+                            AUDIO)

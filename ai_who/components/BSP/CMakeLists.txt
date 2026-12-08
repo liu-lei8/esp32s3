@@ -1,21 +1,27 @@
 set(scr_dirs
-            XL9555
+            SDIO
+            I2S
+            ES8311
             KEY
             SPI
             LED
-            IIC
             LCD)
 
 set(include_dirs
-            XL9555
+            SDIO
+            I2S
+            ES8311
             KEY
             SPI
             LED
-            IIC
             LCD)
 
 set(requires
-            driver
+            MYFATFS
+            fatfs
+            bsp_atk_dnesp32s3m
+            esp_codec_dev
+            esp_driver_gpio
             esp32-camera)
 
 

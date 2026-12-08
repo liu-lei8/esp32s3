@@ -12,6 +12,64 @@ static lv_disp_t *_lv_disp;
 // LVGL触摸权柄
 static lv_indev_t *_lv_indev = NULL;
 
+SemaphoreHandle_t i2c_bus_mutex = NULL;     // 全局I2C互斥锁
+
+// 1. 定义全局触摸数据
+volatile uint16_t touch_x = 0;
+volatile uint16_t touch_y = 0;
+volatile bool touch_pressed = false;    // 用于官方的lvgl_port_touchpad_read函数获取坐标
+
+// 独立的触摸读取任务
+void touch_read_task(void *pvParameters)
+{
+    esp_lcd_touch_handle_t tp = bsp_touch_get_handle();
+    esp_lcd_touch_point_data_t point_data[1];
+    uint8_t touch_cnt = 0;
+    uint8_t error_count = 0; // 错误计数器
+
+    while (1) {
+        if (xSemaphoreTake(i2c_bus_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+            esp_err_t err = esp_lcd_touch_read_data(tp);
+            if (err == ESP_OK) {
+                err = esp_lcd_touch_get_data(tp, point_data, &touch_cnt, 1);
+                if (err == ESP_OK && touch_cnt > 0) {
+                    touch_x = point_data[0].x;
+                    touch_y = point_data[0].y;
+                    touch_pressed = true;
+                } else {
+                    touch_pressed = false;
+                }
+                error_count = 0; // 成功读取就清零
+            } else {
+                touch_pressed = false;
+                error_count++;
+                ESP_LOGW("TOUCH", "Read failed (%d times), resetting...", error_count);
+                
+                // 1. 复位 ESP32 内部 I2C 硬件
+                i2c_master_bus_reset(bsp_i2c_get_handle());
+                vTaskDelay(pdMS_TO_TICKS(10));
+
+                // 2. 硬件强制复位 CST816T (拉低 RST)
+                xl9555_pin_write_bsp(ATK_TOUCH_RST_IO, 0);
+                vTaskDelay(pdMS_TO_TICKS(20));
+                xl9555_pin_write_bsp(ATK_TOUCH_RST_IO, 1);
+                
+                // 3. 必须给足启动时间 (增加到 200ms)
+                vTaskDelay(pdMS_TO_TICKS(200)); 
+                
+                // 4. 如果连续失败好几次都救不回来，说明驱动彻底挂了
+                if (error_count > 5) {
+                    ESP_LOGE("TOUCH", "Touch is dead, calling esp_restart()");
+                    esp_restart(); // 如果是高可靠性产品，这时候重启是最安全的
+                }
+            }
+            xSemaphoreGive(i2c_bus_mutex);
+        }
+        // 50Hz 的刷新率，加上一点延时让出 CPU
+        vTaskDelay(pdMS_TO_TICKS(20)); 
+    }
+}
+
 lv_disp_rotation_t lvgl_disp_get_rotaion()
 {
     return lv_disp_get_rotation(_lv_disp);

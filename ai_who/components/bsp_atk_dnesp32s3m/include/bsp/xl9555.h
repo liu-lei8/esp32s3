@@ -17,6 +17,8 @@
 // LCD Touch 控制引脚
 #define ATK_TOUCH_INT_IO     0x0100  /* P10 */
 #define ATK_TOUCH_RST_IO     0x0200  /* P11 */
+// ES8311功放使能引脚
+#define SPK_EN_IO            0x0004  /* P02 */
 
 
 esp_err_t xl9555_init_bsp(void);
